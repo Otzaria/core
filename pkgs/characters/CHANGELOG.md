@@ -2,6 +2,7 @@
 
 * Throw `RangeError` for invalid `characterAt` positions, consistently with
   `elementAt`.
+* Avoid unnecessary grapheme scans for zero or oversized range selections.
 * Clarify that `Characters` equality does not normalize Unicode strings.
 * Fix a `RangeError` when iterating backwards over a string or substring
   starting with an unpaired trailing surrogate.
