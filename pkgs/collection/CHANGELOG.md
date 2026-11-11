@@ -12,6 +12,7 @@
 - Apply key validation consistently in `CanonicalizedMap.addEntries`.
 - Avoid repeated list-length lookups in list equality and hashing.
 - Return immediately from `Iterable.sample(0)` without traversing the input.
+- Detect resized backing lists in `ListSlice.reverseRange`, consistent with other slice mutations.
 - Adds `separated` and `separatedList` extension methods to `Iterable`.
 - Adds `separate` extension method to `List`
 - Add `IterableMapEntryExtension` for working on `Map` as a list of pairs, using
