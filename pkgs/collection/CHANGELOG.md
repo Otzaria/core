@@ -11,6 +11,7 @@
 - Fix `Iterable.separated().take()` to avoid yielding excess separators.
 - Apply key validation consistently in `CanonicalizedMap.addEntries`.
 - Avoid repeated list-length lookups in list equality and hashing.
+- Return immediately from `Iterable.sample(0)` without traversing the input.
 - Adds `separated` and `separatedList` extension methods to `Iterable`.
 - Adds `separate` extension method to `List`
 - Add `IterableMapEntryExtension` for working on `Map` as a list of pairs, using
