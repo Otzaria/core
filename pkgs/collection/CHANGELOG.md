@@ -5,6 +5,7 @@
 - Fix `CombinedMapView` lookup precedence when earlier maps contain `null` values.
 - Fix `UnionSet.lookup` for non-null keys after component sets containing `null`.
 - Fix `CanonicalizedMap.cast` to expose original keys and values.
+- Make empty `BoolList.fillRange` operations safe no-ops.
 - Adds `separated` and `separatedList` extension methods to `Iterable`.
 - Adds `separate` extension method to `List`
 - Add `IterableMapEntryExtension` for working on `Map` as a list of pairs, using
