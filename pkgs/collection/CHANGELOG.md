@@ -9,6 +9,7 @@
 - Optimize `BoolList` shrinking by clearing previously used words in bulk.
 - Keep `QueueList.cast` views consistent when the backing queue grows.
 - Fix `Iterable.separated().take()` to avoid yielding excess separators.
+- Apply key validation consistently in `CanonicalizedMap.addEntries`.
 - Adds `separated` and `separatedList` extension methods to `Iterable`.
 - Adds `separate` extension method to `List`
 - Add `IterableMapEntryExtension` for working on `Map` as a list of pairs, using
