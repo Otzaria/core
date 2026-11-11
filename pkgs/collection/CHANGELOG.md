@@ -14,6 +14,7 @@
 - Return immediately from `Iterable.sample(0)` without traversing the input.
 - Detect resized backing lists in `ListSlice.reverseRange`, consistent with other slice mutations.
 - Validate shuffle and insertion-sort bounds before touching elements; skip RNG initialization for trivial shuffle ranges.
+- Keep zipped iterators terminal after the shortest input ends, avoiding accidental extra reads.
 - Adds `separated` and `separatedList` extension methods to `Iterable`.
 - Adds `separate` extension method to `List`
 - Add `IterableMapEntryExtension` for working on `Map` as a list of pairs, using
