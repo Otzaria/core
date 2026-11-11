@@ -3,6 +3,7 @@
 - Adds `Map.pairs` extension getter to make it easier to work with maps using records rather than `MapEntry`.
 - Fix `ListSlice.setRange` and `sortRange` to respect slice-relative offsets.
 - Fix `CombinedMapView` lookup precedence when earlier maps contain `null` values.
+- Fix `UnionSet.lookup` for non-null keys after component sets containing `null`.
 - Adds `separated` and `separatedList` extension methods to `Iterable`.
 - Adds `separate` extension method to `List`
 - Add `IterableMapEntryExtension` for working on `Map` as a list of pairs, using
