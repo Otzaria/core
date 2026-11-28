@@ -104,7 +104,34 @@ abstract interface class BoolList with ListMixin<bool> {
   /// This constructor creates a growable [BoolList] when [growable] is true;
   /// otherwise, it returns a fixed-length list.
   factory BoolList.of(Iterable<bool> elements, {bool growable = false}) {
-    return BoolList._selectType(elements.length, growable)..setAll(0, elements);
+    // A List has a cheap length and can be copied directly.
+    if (elements is List<bool>) {
+      return BoolList._selectType(elements.length, growable)
+        ..setAll(0, elements);
+    }
+    // For a lazy iterable, asking for length can traverse the
+    // source once before setAll traverses it again. Consume it only once.
+    _GrowableBoolList? buffer;
+    var word = 0;
+    var bits = 0;
+    for (var value in elements) {
+      if (value) word |= 1 << bits;
+      if (++bits == _bitsPerEntry) {
+        (buffer ??= _GrowableBoolList(0))._appendWord(word, bits);
+        word = 0;
+        bits = 0;
+      }
+    }
+    if (buffer == null) {
+      var result = BoolList._selectType(bits, growable);
+      if (bits != 0) result._data[0] = word;
+      return result;
+    }
+    if (bits != 0) buffer._appendWord(word, bits);
+    if (growable) return buffer;
+    var result = _NonGrowableBoolList(buffer.length);
+    result._data.setRange(0, result._data.length, buffer._data);
+    return result;
   }
 
   /// The number of boolean values in this list.
@@ -135,6 +162,7 @@ abstract interface class BoolList with ListMixin<bool> {
   @override
   void fillRange(int start, int end, [bool? fill]) {
     RangeError.checkValidRange(start, end, _length);
+    if (start == end) return;
     fill ??= false;
 
     var startWord = start >> _entryShift;
@@ -212,6 +240,12 @@ final class _GrowableBoolList extends BoolList {
     }
   }
 
+  void _appendWord(int word, int bits) {
+    var wordIndex = _length >> BoolList._entryShift;
+    _expand(_length + bits);
+    _data[wordIndex] = word;
+  }
+
   void _expand(int length) {
     if (length > _data.length * BoolList._bitsPerEntry) {
       _data = Uint32List(BoolList._lengthInWords(length * _growthFactor))
@@ -221,13 +255,21 @@ final class _GrowableBoolList extends BoolList {
   }
 
   void _shrink(int length) {
+    var usedWords = BoolList._lengthInWords(_length);
     if (length < _length ~/ _growthFactor) {
-      var newDataLength = BoolList._lengthInWords(length);
-      _data = Uint32List(newDataLength)..setRange(0, newDataLength, _data);
+      usedWords = BoolList._lengthInWords(length);
+      _data = Uint32List(usedWords)..setRange(0, usedWords, _data);
     }
 
-    for (var i = length; i < _data.length * BoolList._bitsPerEntry; i++) {
-      _setBit(i, false);
+    // Unused storage is already clear. Reset only words that held values.
+    var firstUnusedWord = length >> BoolList._entryShift;
+    var usedBits = length & BoolList._entrySignBitIndex;
+    if (usedBits != 0) {
+      _data[firstUnusedWord] &= (1 << usedBits) - 1;
+      firstUnusedWord++;
+    }
+    if (firstUnusedWord < usedWords) {
+      _data.fillRange(firstUnusedWord, usedWords, 0);
     }
 
     _length = length;
